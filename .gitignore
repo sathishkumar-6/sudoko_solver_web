@@ -1,0 +1,14 @@
+# Compiled binaries
+solver
+*.o
+*.exe
+*.out
+
+# Node.js
+node_modules/
+.env
+
+# OS files
+.DS_Store
+Thumbs.db
+sudoko_algorithm
