@@ -75,51 +75,7 @@ function setGridValues(grid, original) {
 }
 
 
-// ---- Backtracking Solver (same logic as C++) ----
-
-function isValid(grid, row, col, num) {
-    for (var i = 0; i < 9; i++) {
-        if (grid[row][i] === num) return false;
-        if (grid[i][col] === num) return false;
-    }
-
-    var br = Math.floor(row / 3) * 3;
-    var bc = Math.floor(col / 3) * 3;
-
-    for (var i = br; i < br + 3; i++) {
-        for (var j = bc; j < bc + 3; j++) {
-            if (grid[i][j] === num) return false;
-        }
-    }
-
-    return true;
-}
-
-function solve(grid, row, col) {
-    if (row === 9) return true;
-
-    var nextRow = (col === 8) ? row + 1 : row;
-    var nextCol = (col === 8) ? 0 : col + 1;
-
-    if (grid[row][col] !== 0) {
-        return solve(grid, nextRow, nextCol);
-    }
-
-    for (var num = 1; num <= 9; num++) {
-        if (isValid(grid, row, col, num)) {
-            grid[row][col] = num;
-
-            if (solve(grid, nextRow, nextCol)) return true;
-
-            grid[row][col] = 0;  // backtrack
-        }
-    }
-
-    return false;
-}
-
-
-// ---- Button Handlers ----
+// ---- Solve Button: send grid to backend ----
 
 solveBtn.addEventListener("click", function () {
     message.textContent = "";
@@ -132,13 +88,28 @@ solveBtn.addEventListener("click", function () {
         return row.slice();
     });
 
-    if (solve(grid, 0, 0)) {
-        setGridValues(grid, original);
-        message.textContent = "Solved!";
-    } else {
-        message.textContent = "No solution exists. Check your input.";
+    // send the grid to the backend API
+    fetch("/api/solve", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ grid: grid })
+    })
+    .then(function (response) {
+        return response.json();
+    })
+    .then(function (data) {
+        if (data.solved) {
+            setGridValues(data.grid, original);
+            message.textContent = "Solved!";
+        } else {
+            message.textContent = data.error || "No solution exists. Check your input.";
+            message.className = "message error";
+        }
+    })
+    .catch(function () {
+        message.textContent = "Could not connect to server.";
         message.className = "message error";
-    }
+    });
 });
 
 clearBtn.addEventListener("click", function () {

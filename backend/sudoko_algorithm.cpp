@@ -30,8 +30,6 @@ bool solve(vector<vector<int>>& board, int row, int col) {
     for (int num = 1; num <= 9; num++) {
         if (isValid(board, row, col, num)) {
             board[row][col] = num;
-
-            
             if (solve(board, nextRow, nextCol)) return true;
 
             board[row][col] = 0;  // backtrack
@@ -54,22 +52,37 @@ void printBoard(vector<vector<int>>& board) {
     }
 }
 
-int main() {
+int main(int argc, char* argv[]) {
     vector<vector<int>> board(N, vector <int>(N));
 
-    cout << "Enter the Sudoku puzzle (use 0 for empty cells):\n";
+    // raw mode: no extra text, just read input and print numbers
+    bool rawMode = (argc > 1);
+
+    if (!rawMode)
+        cout << "Enter the Sudoku puzzle (use 0 for empty cells):\n";
+
     for (int i = 0; i < N; i++)
         for (int j = 0; j < N; j++)
             cin >> board[i][j];
 
-    cout << "\nYour puzzle:";
-    printBoard(board);
-
     if (solve(board, 0, 0)) {
-        cout << "\nSolved:";
-        printBoard(board);
+        if (rawMode) {
+            // print 81 numbers separated by spaces (for backend to parse)
+            for (int i = 0; i < N; i++)
+                for (int j = 0; j < N; j++)
+                    cout << board[i][j] << " ";
+            cout << "\n";
+        } else {
+            cout << "\nYour puzzle:";
+            printBoard(board);
+            cout << "\nSolved:";
+            printBoard(board);
+        }
     } else {
-        cout << "\nNo solution exists.\n";
+        if (rawMode)
+            cout << "NO_SOLUTION\n";
+        else
+            cout << "\nNo solution exists.\n";
     }
 
     return 0;
