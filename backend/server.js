@@ -1,28 +1,18 @@
-// server.js - Express backend for Sudoku Solver
-var express = require("express");
-var path = require("path");
-var { execFile } = require("child_process");
-var fs = require("fs");
+const express = require("express");
+const path = require("path");
+const { execFile } = require("child_process");
+const fs = require("fs");
 
-var app = express();
-var PORT = process.env.PORT || 3000;
+const app = express();
+const PORT = process.env.PORT || 3000;
 
-// Path to the compiled C++ solver binary
-var SOLVER_PATH = path.join(__dirname, "sudoko_algorithm");
+const SOLVER_PATH = path.join(__dirname, "sudoko_algorithm");
 
-// ---- Middleware ----
-
-// parse JSON body from frontend
 app.use(express.json());
-
-// serve frontend files (index.html, style.css, script.js)
 app.use(express.static(path.join(__dirname, "..", "frontend")));
 
-
-// ---- Health Check ----
-
-app.get("/api/health", function (req, res) {
-    var solverExists = fs.existsSync(SOLVER_PATH);
+app.get("/api/health", (req, res) => {
+    const solverExists = fs.existsSync(SOLVER_PATH);
     res.json({
         status: "ok",
         solver: solverExists ? "compiled" : "missing",
@@ -30,35 +20,30 @@ app.get("/api/health", function (req, res) {
     });
 });
 
-
-// ---- Validate Sudoku Grid ----
-
 function validateGrid(grid) {
-    // check basic structure
     if (!Array.isArray(grid) || grid.length !== 9) {
         return "Grid must be a 9x9 array";
     }
 
-    for (var i = 0; i < 9; i++) {
+    for (let i = 0; i < 9; i++) {
         if (!Array.isArray(grid[i]) || grid[i].length !== 9) {
             return "Each row must have exactly 9 columns";
         }
 
-        for (var j = 0; j < 9; j++) {
-            var val = grid[i][j];
+        for (let j = 0; j < 9; j++) {
+            const val = grid[i][j];
             if (typeof val !== "number" || !Number.isInteger(val) || val < 0 || val > 9) {
                 return "All values must be integers between 0 and 9";
             }
         }
     }
 
-    // check for duplicate numbers in rows, columns, and 3x3 boxes
-    for (var i = 0; i < 9; i++) {
-        var rowSeen = {};
-        var colSeen = {};
+    // Check rows and columns for duplicates
+    for (let i = 0; i < 9; i++) {
+        const rowSeen = {};
+        const colSeen = {};
 
-        for (var j = 0; j < 9; j++) {
-            // check row
+        for (let j = 0; j < 9; j++) {
             if (grid[i][j] !== 0) {
                 if (rowSeen[grid[i][j]]) {
                     return "Duplicate number " + grid[i][j] + " in row " + (i + 1);
@@ -66,7 +51,6 @@ function validateGrid(grid) {
                 rowSeen[grid[i][j]] = true;
             }
 
-            // check column
             if (grid[j][i] !== 0) {
                 if (colSeen[grid[j][i]]) {
                     return "Duplicate number " + grid[j][i] + " in column " + (i + 1);
@@ -76,12 +60,12 @@ function validateGrid(grid) {
         }
     }
 
-    // check 3x3 boxes
-    for (var br = 0; br < 9; br += 3) {
-        for (var bc = 0; bc < 9; bc += 3) {
-            var boxSeen = {};
-            for (var i = br; i < br + 3; i++) {
-                for (var j = bc; j < bc + 3; j++) {
+    // Check 3x3 sub-grids
+    for (let br = 0; br < 9; br += 3) {
+        for (let bc = 0; bc < 9; bc += 3) {
+            const boxSeen = {};
+            for (let i = br; i < br + 3; i++) {
+                for (let j = bc; j < bc + 3; j++) {
                     if (grid[i][j] !== 0) {
                         if (boxSeen[grid[i][j]]) {
                             return "Duplicate number " + grid[i][j] + " in 3x3 box";
@@ -93,36 +77,29 @@ function validateGrid(grid) {
         }
     }
 
-    return null; // no errors
+    return null;
 }
 
+app.post("/api/solve", (req, res) => {
+    const grid = req.body.grid;
 
-// ---- Solve API ----
-
-app.post("/api/solve", function (req, res) {
-    var grid = req.body.grid;
-
-    // validate the grid
-    var validationError = validateGrid(grid);
+    const validationError = validateGrid(grid);
     if (validationError) {
         return res.json({ solved: false, error: validationError });
     }
 
-    // check if the solver binary exists
     if (!fs.existsSync(SOLVER_PATH)) {
         return res.json({ solved: false, error: "Solver binary not found. Please compile the C++ solver." });
     }
 
-    // convert 2D array to 81 space-separated numbers for stdin
-    var input = "";
-    for (var i = 0; i < 9; i++) {
-        for (var j = 0; j < 9; j++) {
+    let input = "";
+    for (let i = 0; i < 9; i++) {
+        for (let j = 0; j < 9; j++) {
             input += grid[i][j] + " ";
         }
     }
 
-    // run the C++ solver using execFile (safer than exec)
-    var child = execFile(SOLVER_PATH, ["raw"], { timeout: 10000 }, function (error, stdout, stderr) {
+    const child = execFile(SOLVER_PATH, ["raw"], { timeout: 10000 }, (error, stdout, stderr) => {
         if (error) {
             if (error.killed) {
                 return res.json({ solved: false, error: "Solver timed out" });
@@ -130,24 +107,22 @@ app.post("/api/solve", function (req, res) {
             return res.json({ solved: false, error: "Solver failed to run" });
         }
 
-        var output = stdout.trim();
+        const output = stdout.trim();
 
-        // check if solver found no solution
         if (output === "NO_SOLUTION") {
             return res.json({ solved: false, error: "No solution exists for this puzzle" });
         }
 
-        // parse the 81 numbers back into a 2D array
-        var numbers = output.split(" ").filter(function (n) { return n !== ""; });
+        const numbers = output.split(" ").filter(n => n !== "");
 
         if (numbers.length !== 81) {
             return res.json({ solved: false, error: "Unexpected solver output" });
         }
 
-        var solvedGrid = [];
-        for (var i = 0; i < 9; i++) {
-            var row = [];
-            for (var j = 0; j < 9; j++) {
+        const solvedGrid = [];
+        for (let i = 0; i < 9; i++) {
+            const row = [];
+            for (let j = 0; j < 9; j++) {
                 row.push(parseInt(numbers[i * 9 + j]));
             }
             solvedGrid.push(row);
@@ -156,27 +131,15 @@ app.post("/api/solve", function (req, res) {
         res.json({ solved: true, grid: solvedGrid });
     });
 
-    // write the input to the solver's stdin
     child.stdin.write(input.trim());
     child.stdin.end();
 });
 
-
-// ---- Fallback: serve frontend for any unmatched routes ----
-
-app.get("{*path}", function (req, res) {
+app.get("{*path}", (req, res) => {
     res.sendFile(path.join(__dirname, "..", "frontend", "index.html"));
 });
 
-
-// ---- Start Server ----
-
-app.listen(PORT, function () {
+app.listen(PORT, () => {
     console.log("Sudoku Solver server running at http://localhost:" + PORT);
-
-    // check if solver binary exists on startup
-    if (!fs.existsSync(SOLVER_PATH)) {
-        console.log("Warning: C++ solver binary not found!");
-        console.log("Run: g++ -o backend/sudoko_algorithm backend/sudoko_algorithm.cpp");
-    }
 });
+
