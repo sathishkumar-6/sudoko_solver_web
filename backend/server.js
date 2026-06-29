@@ -1,8 +1,4 @@
-// ============================================
-//  SUDOKU SOLVER — Backend Server
-//  Node.js + Express + C++ Solver
-// ============================================
-
+// server.js - Express backend for Sudoku Solver
 var express = require("express");
 var path = require("path");
 var { execFile } = require("child_process");
@@ -176,22 +172,11 @@ app.get("{*path}", function (req, res) {
 // ---- Start Server ----
 
 app.listen(PORT, function () {
-    console.log("");
-    console.log("  ╔══════════════════════════════════════════╗");
-    console.log("  ║        🧩 Sudoku Solver Server           ║");
-    console.log("  ╠══════════════════════════════════════════╣");
-    console.log("  ║  Local:  http://localhost:" + PORT + "            ║");
-    console.log("  ║  Status: Running                         ║");
-    console.log("  ╚══════════════════════════════════════════╝");
-    console.log("");
+    console.log("Sudoku Solver server running at http://localhost:" + PORT);
 
     // check if solver binary exists on startup
     if (!fs.existsSync(SOLVER_PATH)) {
-        console.log("  ⚠️  Warning: C++ solver binary not found!");
-        console.log("  Run: g++ -o backend/sudoko_algorithm backend/sudoko_algorithm.cpp");
-        console.log("");
-    } else {
-        console.log("  ✅ C++ solver binary found and ready.");
-        console.log("");
+        console.log("Warning: C++ solver binary not found!");
+        console.log("Run: g++ -o backend/sudoko_algorithm backend/sudoko_algorithm.cpp");
     }
 });

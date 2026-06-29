@@ -8,9 +8,9 @@
     "build:solver": "g++ -O2 -o backend/sudoko_algorithm backend/sudoko_algorithm.cpp",
     "dev": "node backend/server.js"
   },
-  "keywords": ["sudoku", "solver", "backtracking", "cpp", "nodejs"],
+  "keywords": [],
   "author": "Sathish",
-  "license": "MIT",
+  "license": "ISC",
   "dependencies": {
     "express": "^5.2.1"
   }

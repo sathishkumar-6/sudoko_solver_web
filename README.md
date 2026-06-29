@@ -2,9 +2,7 @@
 
 A full-stack Sudoku Solver application that combines a **C++ backtracking algorithm** for high-performance puzzle solving with a **modern web interface** built using Node.js and Express.
 
-![Tech Stack](https://img.shields.io/badge/Frontend-HTML%20%7C%20CSS%20%7C%20JS-blue)
-![Tech Stack](https://img.shields.io/badge/Backend-Node.js%20%7C%20Express-green)
-![Tech Stack](https://img.shields.io/badge/Algorithm-C++-red)
+
 
 ---
 
@@ -150,8 +148,3 @@ This approach guarantees finding a solution if one exists, with typical solve ti
 | Algorithm  | C++ (Backtracking)|
 | Transport  | REST API (JSON)   |
 
----
-
-## 📄 License
-
-This project is licensed under the MIT License.

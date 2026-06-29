@@ -1,7 +1,3 @@
-// ============================================
-//  SUDOKU SOLVER — Frontend Logic
-// ============================================
-
 // ---- Get elements from HTML ----
 var board     = document.getElementById("board");
 var solveBtn  = document.getElementById("solveBtn");
