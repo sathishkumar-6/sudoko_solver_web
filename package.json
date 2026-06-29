@@ -1,14 +1,16 @@
 {
-  "name": "sudoko_solver",
+  "name": "sudoku-solver",
   "version": "1.0.0",
-  "description": "",
+  "description": "A full-stack Sudoku Solver with a C++ backtracking algorithm backend and a modern web frontend",
   "main": "backend/server.js",
   "scripts": {
-    "start": "node backend/server.js"
+    "start": "node backend/server.js",
+    "build:solver": "g++ -O2 -o backend/sudoko_algorithm backend/sudoko_algorithm.cpp",
+    "dev": "node backend/server.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "keywords": ["sudoku", "solver", "backtracking", "cpp", "nodejs"],
+  "author": "Sathish",
+  "license": "MIT",
   "dependencies": {
     "express": "^5.2.1"
   }
