@@ -5,7 +5,7 @@
   "main": "backend/server.js",
   "scripts": {
     "start": "node backend/server.js",
-    "build:solver": "g++ -O2 -o backend/sudoko_algorithm backend/sudoko_algorithm.cpp",
+    "build": "g++ -O2 -o backend/sudoko_algorithm backend/sudoko_algorithm.cpp && strip backend/sudoko_algorithm",
     "dev": "node backend/server.js"
   },
   "keywords": [],
