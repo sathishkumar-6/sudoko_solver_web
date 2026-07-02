@@ -72,5 +72,5 @@ Sudoko_Solver/
 ## Author
 
 Sathish
-
-
+## deploy link
+https://sudoko-solver-web.onrender.com/
